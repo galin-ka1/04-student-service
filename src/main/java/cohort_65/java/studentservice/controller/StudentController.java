@@ -39,10 +39,6 @@ public class StudentController {
         return studentService.updateStudent(updateStudent, id);
     }
 
-/* TODO advanced
-    added for model Student field:
-    Map<String, Integer> scores = new HashMap<>();*/
-
     @PutMapping("/score/student/{id}")
     public Boolean addScore(@PathVariable int id, @RequestBody ScoreDto scoreDto) {
         return studentService.addScore(id, scoreDto);
