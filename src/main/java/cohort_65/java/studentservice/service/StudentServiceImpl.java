@@ -50,9 +50,12 @@ public class StudentServiceImpl implements StudentService {
         Student student = studentRepository.findById(id)
                 .orElseThrow(StudentNotFoundException::new);
 
-        student.setFirstName(updateStudent.getFirstName());
-        student.setLastName(updateStudent.getLastName());
-
+        if (updateStudent.getFirstName() != null) {
+            student.setFirstName(updateStudent.getFirstName());
+        }
+        if (updateStudent.getLastName() != null) {
+            student.setLastName(updateStudent.getLastName());
+        }
         studentRepository.save(student);
 
         return new StudentDto(student.getId(), student.getFirstName(), student.getLastName());
@@ -63,49 +66,37 @@ public class StudentServiceImpl implements StudentService {
         Student student = studentRepository.findById(id)
                 .orElseThrow(StudentNotFoundException::new);
 
-        if (scoreDto.getExam() == null || scoreDto.getScore() == null) {
-            return false;
-        }
-
-        student.getScores().put(scoreDto.getExam(), scoreDto.getScore());
+        boolean res = student.addScore(scoreDto.getExam(), scoreDto.getScore());
         studentRepository.save(student);
-        return true;
+        return res;
     }
+
 
     @Override
     public List<StudentDto> findStudentsByName(String name) {
-        return studentRepository.findAll().stream()
-                .filter(student ->
-                        student.getFirstName().equalsIgnoreCase(name) ||
-                                student.getLastName().equalsIgnoreCase(name)
-                )
-                .map(student -> new StudentDto(
-                        student.getId(),
-                        student.getFirstName(),
-                        student.getLastName()
-                ))
+        return studentRepository.findAll()
+                .stream()
+                .filter(student -> student.getFirstName().contains(name))
+                .map(student -> new StudentDto(student.getId(),
+                        student.getFirstName(), student.getLastName()))
                 .toList();
     }
 
-
+    @Override
     public Integer getStudentsNamesQuantity(Set<String> names) {
-        return (int) studentRepository.findAll().stream()
+        return Math.toIntExact(studentRepository.findAll().stream()
                 .filter(student -> names.contains(student.getFirstName()))
-                .count();
+                .count());
     }
 
     @Override
     public List<StudentDto> getStudentsByExamMinScore(String exam, Integer minScore) {
-        return studentRepository.findAll().stream()
-                .filter(student -> {
-                    Integer score = student.getScores().get(exam);
-                    return score != null && score >= minScore;
-                })
-                .map(student -> new StudentDto(
-                        student.getId(),
-                        student.getFirstName(),
-                        student.getLastName()
-                ))
+        return studentRepository.findAll()
+                .stream()
+                .filter(student -> student.getScores().get(exam) != null
+                        && student.getScores().get(exam) >= minScore)
+                .map(student -> new StudentDto(student.getId(),
+                        student.getFirstName(), student.getLastName()))
                 .toList();
     }
 }

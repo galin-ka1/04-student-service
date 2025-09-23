@@ -12,6 +12,6 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ScoreDto {
-    private String exam;
-    private Integer score;
+   String exam;
+   Integer score;
 }
